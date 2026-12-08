@@ -1,2 +1,5 @@
 [identity]
 APP_NAME = "Huyo"
+APP_ID = "onl.vgr.huyo"
+APP_VERSION = "0.1.0-dev"
+GITHUB_LINK = "https://github.com/grvinogradow/Huyo"

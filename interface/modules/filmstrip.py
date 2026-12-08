@@ -1,0 +1,129 @@
+
+from email import message
+
+from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QPixmap
+from PyQt6.QtWidgets import QWidget, QHBoxLayout, QScrollArea, QLabel
+
+from core.instances.file import File
+
+
+class Filmstrip(QScrollArea):
+    file_selected = pyqtSignal(File)
+
+    def __init__(self, parent: QWidget):
+        super().__init__()
+
+        self.parent = parent
+        self.w = QWidget()
+        self.w.setObjectName("filmstripContent")
+
+        self.setWidget(self.w)
+        self.setWidgetResizable(True)
+
+        self.setStyleSheet("""
+            QScrollArea {
+                background: none;
+                border: none;
+            }
+
+            QWidget#filmstripContent {
+                background-color: none;
+            }
+        """)
+
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        sheight = 4 + self.horizontalScrollBar().sizeHint().height()
+
+        self.setFixedHeight(72 + sheight)
+
+        self.content = Content(self.w)
+
+    def prepare(self, media: list[File]):
+        try:
+            self.content.clear()
+
+            for file in media:
+                item = Item(file = file)
+                item.mousePressEvent = ( lambda event, file=file: self.file_selected.emit(file) )
+                self.content.add(item)
+        except Exception as error:
+            self.parent.exception(
+                exc = error, message = "Cannot prepare the filmstrip",
+                popup_exc_show = True, crash = True
+            )
+
+    def filter(self, photos: bool = False, videos: bool = False):
+        layout = self.content.layout()
+
+        for i in range(layout.count()):
+            widget = layout.itemAt(i).widget()
+
+            if widget is None:
+                continue
+
+            if widget.file.is_image:
+                widget.setVisible(photos)
+            elif widget.file.is_video:
+                widget.setVisible(videos)
+
+
+class Content(QHBoxLayout):
+    def __init__(self, parent: QWidget):
+        super().__init__()
+
+        self.parent = parent
+        self.parent.setLayout(self)
+
+        self.setSpacing(2)
+        self.setContentsMargins(0, 0, 0, 0)
+        self.setAlignment(Qt.AlignmentFlag.AlignLeft)
+
+        self.addStretch()
+
+    def clear(self):
+        while self.count():
+            item = self.takeAt(0)
+            if item.widget() is not None:
+                item.widget().deleteLater()
+
+    def add(self, item: Item):
+        self.addWidget(item)
+
+class Item(QLabel):
+    def __init__(self, file: File):
+        super().__init__()
+
+        self.file = file
+        self.p = QPixmap(str(self.file.path))
+
+        self.setFixedSize(96, 72)
+
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setToolTip(self.file.name)
+
+        self.setStyleSheet(f"""
+            QLabel {{
+                background-color: palette(alternate-base);
+                color: palette(text);
+                font-size: 11px;
+            }}
+
+            QLabel:hover {{
+                background-color: palette(mid);
+            }}
+        """)
+
+        if self.p.isNull():
+            self.setWordWrap(True)
+            self.setText(self.file.name)
+        else:
+            self.setPixmap(
+                self.p.scaled(
+                    self.size(),
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation
+                )
+            )

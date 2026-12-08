@@ -1,0 +1,9 @@
+
+from dataclasses import dataclass
+
+@dataclass
+class Identity:
+    APP_NAME: str
+    APP_ID: str
+    APP_VERSION: str
+    GITHUB_LINK: str
