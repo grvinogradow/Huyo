@@ -8,7 +8,7 @@
             <img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License">
         </a>
         <a href="https://github.com/grvinogradow/Huyo/actions/workflows/tests.yml">
-            <img src="https://github.com/grvinogradow/Huyo/actions/workflows/tests.yml/badge.svg" alt="Tests">
+            <img src="https://github.com/grvinogradow/Huyo/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests">
         </a>
     </div>
     <img src="assets/screenshot.png">
