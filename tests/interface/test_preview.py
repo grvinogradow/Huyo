@@ -36,7 +36,7 @@ def test_preparing(preview, media):
 def test_reload(preview, media):
     assert len(media)
 
-    file = media[0]
+    file = next((item for item in media if item.is_image))
     preview.set(file)
 
     assert not preview.content.pixmap().isNull()
@@ -44,7 +44,7 @@ def test_reload(preview, media):
 def test_reload_cleared(preview, media):
     assert len(media)
 
-    file = media[0]
+    file = next((item for item in media if item.is_image))
     preview.set(file)
     preview.clear()
 
@@ -53,7 +53,7 @@ def test_reload_cleared(preview, media):
 def test_set_file(preview, media):
     assert len(media)
 
-    file = media[0]
+    file = next((item for item in media if item.is_image))
     preview.set(file)
 
     assert preview.file == file
@@ -62,7 +62,6 @@ def test_set_file(preview, media):
     preview.clear()
     assert not preview.file
 
-    file = media[-1]
     preview.set(file)
 
     assert preview.file == file
