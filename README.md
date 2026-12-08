@@ -18,7 +18,7 @@
 
 <b>Huyo</b> is a lightweight desktop media manager inspired by classic applications such as Picasa.
 
-<i>Huyo is currently in early development.</i>
+<i>The app is currently in early development.</i>
 
 ## Getting Started
 
