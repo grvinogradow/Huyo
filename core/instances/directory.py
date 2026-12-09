@@ -1,4 +1,6 @@
 
+import sys, subprocess
+
 from pathlib import Path
 from dataclasses import dataclass
 from collections.abc import Iterator
@@ -29,3 +31,16 @@ class Directory:
     @property
     def is_valid(self) -> bool:
         return self.path.is_dir()
+
+    def in_explorer(self) -> int:
+        path = self.path.resolve(strict=True)
+
+        match sys.platform:
+            case "darwin":
+                command = ["open", "-R", str(path)]
+            case "win32":
+                command = ["explorer", f"/select,{path}"]
+            case _:
+                command = ["xdg-open", str(path.parent)]
+
+        return subprocess.run(command).returncode

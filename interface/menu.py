@@ -1,4 +1,5 @@
 
+import sys
 from pathlib import Path
 
 from PyQt6.QtCore import pyqtSignal, QUrl
@@ -11,17 +12,17 @@ from core.identity import Identity
 from core.instances.directory import Directory
 
 class Menu(QMenuBar):
-    filter_images = pyqtSignal(bool)
+    filter_content = pyqtSignal()
 
     def __init__(self, window: QMainWindow):
         super().__init__(window)
         self.window = window
         self.identity: Identity = self.window.identity
 
-        self.window.setMenuBar(self)
         self.setNativeMenuBar(True)
 
         self.File()
+        self.View()
         self.Help()
 
     def about(self):
@@ -38,23 +39,75 @@ class Menu(QMenuBar):
     def File(self):
         menu = self.addMenu("File")
 
+        # Open Folder
+
         open_directory = QAction("Open Folder…", self.window)
         open_directory.setShortcut(QKeySequence.StandardKey.Open)
         open_directory.triggered.connect(self.window.select_directory)
 
-        self.filter_images_action = QAction("Show Only Images", self.window)
-        self.filter_images_action.setCheckable(True)
-        self.filter_images_action.setChecked(False)
-        self.filter_images_action.toggled.connect(self.filter_images.emit)
+        # Reload Folder
+
+        reload_directory = QAction("Reload", self.window)
+        reload_directory.setShortcut(QKeySequence.StandardKey.Refresh)
+        reload_directory.triggered.connect(self.window.reload_directory)
+
+        # Show in Finder/Explorer
+
+        match sys.platform:
+            case "darwin":
+                show_in_explorer = QAction("Show in Finder", self.window)
+            case "win32":
+                show_in_explorer = QAction("Show in Explorer", self.window)
+            case _:
+                show_in_explorer = QAction("Show in File Manager", self.window)
+        show_in_explorer.triggered.connect(lambda: self.window.directory.in_explorer())
+
+        # Quit
 
         quit = QAction("Quit", self.window)
         quit.setShortcut(QKeySequence.StandardKey.Quit)
         quit.triggered.connect(self.window.close)
 
         menu.addAction(open_directory)
-        menu.addAction(self.filter_images_action)
+        menu.addAction(reload_directory)
+        menu.addSeparator()
+        menu.addAction(show_in_explorer)
         menu.addSeparator()
         menu.addAction(quit)
+
+    def View(self):
+        menu = self.addMenu("View")
+
+        # Hide Filmstrip
+
+        toggle_filmstrip = QAction("Toggle Filmstrip", self.window)
+        toggle_filmstrip.setShortcut(QKeySequence("Ctrl+T"))
+        toggle_filmstrip.triggered.connect(self.window.toggle_filmstrip)
+
+        # Filters
+
+        def update_filters():
+            if not self.filter_images.isChecked() and not self.filter_videos.isChecked():
+                self.sender().setChecked(True)
+                return
+
+            self.filter_content.emit()
+
+        self.filter_images = QAction("Images", self.window)
+        self.filter_images.setCheckable(True)
+        self.filter_images.setChecked(True)
+        self.filter_images.toggled.connect(update_filters)
+
+        self.filter_videos = QAction("Videos", self.window)
+        self.filter_videos.setCheckable(True)
+        self.filter_videos.setChecked(True)
+        self.filter_videos.toggled.connect(update_filters)
+
+        menu.addAction(toggle_filmstrip)
+        menu.addSection("Filter")
+        menu.addAction(self.filter_images)
+        menu.addAction(self.filter_videos)
+        menu.addSeparator()
 
     def Help(self):
         menu = self.addMenu("Help")

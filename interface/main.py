@@ -18,19 +18,20 @@ from core.instances.directory import Directory
 class Window(QMainWindow):
     def __init__(self, identity: Identity):
         super().__init__()
+        self.directory = None
 
         self.identity = identity
         self.menu = Menu(self)
         self.status = StatusBar(self)
 
-        self.directory = None
+        self.setMenuBar(self.menu)
 
 
     def initialize(self) -> None:
         self.setWindowTitle(self.identity.APP_NAME)
 
         self.resize(1100, 700)
-        self.setMinimumSize(850, 550)
+        self.setMinimumSize(640, 480)
         self.setContentsMargins(10, 5, 10, 5)
 
         central = QWidget()
@@ -47,9 +48,7 @@ class Window(QMainWindow):
 
         #  Getting Ready
 
-        self.menu.filter_images.connect(
-            lambda value: self.filmstrip.filter(photos = True, videos = not value)
-        )
+        self.menu.filter_content.connect(self.filter_content)
 
         main_layout.addWidget(self.preview)
         main_layout.addWidget(self.filmstrip)
@@ -57,6 +56,15 @@ class Window(QMainWindow):
 
         ### DEBUG
         # self.open_directory(Directory(user_pictures_path()))
+
+    def filter_content(self):
+        self.filmstrip.filter(
+            photos = self.menu.filter_images.isChecked(),
+            videos = self.menu.filter_videos.isChecked()
+        )
+
+    def toggle_filmstrip(self):
+        self.filmstrip.setVisible(not self.filmstrip.isVisible())
 
     def exception(
         self, exc: Exception, message: str, popup_exc_show: bool = False, crash: bool = False
@@ -75,6 +83,9 @@ class Window(QMainWindow):
         if directory:
             self.open_directory(Directory(Path(directory)))
 
+    def reload_directory(self):
+        self.open_directory(self.directory)
+
     def open_directory(self, directory: Directory):
         try:
             if not directory.is_valid:
@@ -85,9 +96,7 @@ class Window(QMainWindow):
 
             self.preview.clear()
             self.filmstrip.prepare(media)
-            self.filmstrip.filter(
-                photos = True, videos = not self.menu.filter_images_action.isChecked()
-            )
+            self.filter_content()
 
             self.status.showMessage(f"Loaded {len(media)} files")
 
