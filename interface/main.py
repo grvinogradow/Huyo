@@ -98,6 +98,9 @@ class Window(QMainWindow):
             self.filmstrip.prepare(media)
             self.filter_content()
 
+            self.menu.reload_directory.setDisabled(False)
+            self.menu.show_in_explorer.setDisabled(False)
+
             self.status.showMessage(f"Loaded {len(media)} files")
 
             self.status.set("path", str(self.directory.path.absolute()))

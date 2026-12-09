@@ -47,20 +47,24 @@ class Menu(QMenuBar):
 
         # Reload Folder
 
-        reload_directory = QAction("Reload", self.window)
-        reload_directory.setShortcut(QKeySequence.StandardKey.Refresh)
-        reload_directory.triggered.connect(self.window.reload_directory)
+        self.reload_directory = QAction("Reload", self.window)
+        self.reload_directory.setShortcut(QKeySequence.StandardKey.Refresh)
+        self.reload_directory.triggered.connect(self.window.reload_directory)
 
         # Show in Finder/Explorer
 
         match sys.platform:
             case "darwin":
-                show_in_explorer = QAction("Show in Finder", self.window)
+                self.show_in_explorer = QAction("Show in Finder", self.window)
             case "win32":
-                show_in_explorer = QAction("Show in Explorer", self.window)
+                self.show_in_explorer = QAction("Show in Explorer", self.window)
             case _:
-                show_in_explorer = QAction("Show in File Manager", self.window)
-        show_in_explorer.triggered.connect(lambda: self.window.directory.in_explorer())
+                self.show_in_explorer = QAction("Show in File Manager", self.window)
+        self.show_in_explorer.triggered.connect(lambda: self.window.directory.in_explorer())
+
+        if not self.window.directory:
+            self.reload_directory.setDisabled(True)
+            self.show_in_explorer.setDisabled(True)
 
         # Quit
 
@@ -69,9 +73,9 @@ class Menu(QMenuBar):
         quit.triggered.connect(self.window.close)
 
         menu.addAction(open_directory)
-        menu.addAction(reload_directory)
+        menu.addAction(self.reload_directory)
         menu.addSeparator()
-        menu.addAction(show_in_explorer)
+        menu.addAction(self.show_in_explorer)
         menu.addSeparator()
         menu.addAction(quit)
 
