@@ -1,6 +1,8 @@
 
-import asyncio, tomllib, argparse
+import asyncio, tomllib, argparse, sys
 from pathlib import Path
+
+from PyQt6.QtWidgets import QMessageBox
 
 from window import Interface
 from core.identity import Identity
@@ -27,8 +29,13 @@ class Main:
 
 if __name__ == "__main__":
     argparser = argparse.ArgumentParser()
-    with open("assets/brand.toml", "rb") as f:
-        identity = Identity(**tomllib.load(f)['identity'])
+
+    brand = Path('assets/huyo')
+    if not brand.exists():
+        sys.exit(1)
+
+    with open(brand / "brand.toml", "rb") as f:
+        identity = Identity(PATH = brand, **tomllib.load(f)['identity'])
     logging = Logging(identity = identity)
 
     argparser.add_argument("--folder", type=str, default=None)

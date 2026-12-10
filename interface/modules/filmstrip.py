@@ -46,13 +46,19 @@ class Filmstrip(QScrollArea):
 
             for file in media:
                 item = Item(file = file)
-                item.mousePressEvent = ( lambda event, file=file: self.file_selected.emit(file) )
+                item.mousePressEvent = ( lambda event, item=item: self.on_item_click(item) )
                 self.content.add(item)
         except Exception as error:
             self.parent.exception(
                 exc = error, message = "Cannot prepare the filmstrip",
                 popup_exc_show = True, crash = True
             )
+
+    def on_item_click(self, item: Item):
+        for i in self.findChildren(Item):
+            i.highlight(False)
+        item.highlight()
+        self.file_selected.emit(item.file)
 
     def filter(self, photos: bool = False, videos: bool = False):
         layout = self.content.layout()
@@ -112,7 +118,11 @@ class Item(QLabel):
             }}
 
             QLabel:hover {{
-                background-color: palette(mid);
+                background-color: palette(midlight);
+            }}
+
+            QLabel[highlighted="true"] {{
+                background-color: palette(highlight);
             }}
         """)
 
@@ -122,8 +132,15 @@ class Item(QLabel):
         else:
             self.setPixmap(
                 self.p.scaled(
-                    self.size(),
+                    self.width() - 10,
+                    self.height() - 10,
                     Qt.AspectRatioMode.KeepAspectRatio,
                     Qt.TransformationMode.SmoothTransformation
                 )
             )
+
+    def highlight(self, state=True):
+        self.setProperty("highlighted", state)
+        self.style().unpolish(self)
+        self.style().polish(self)
+        self.update()

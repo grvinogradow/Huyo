@@ -1,6 +1,6 @@
-
 <div align="center">
-    <h1>Huyo</h1>
+    <img src="assets/huyo/icons/icon.svg" width="80" alt="Huyo">
+    <br><br>
     <div align="center">
         <img src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white" alt="Python 3.14">
         <img src="https://img.shields.io/badge/PyQt-6-41CD52?logo=qt&logoColor=white" alt="PyQt6">

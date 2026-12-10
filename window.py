@@ -2,7 +2,7 @@
 import sys
 
 from PyQt6.QtCore import QTimer
-from PyQt6.QtGui import QPalette
+from PyQt6.QtGui import QPalette, QColor, QIcon
 from PyQt6.QtWidgets import QApplication
 
 from core.identity import Identity
@@ -20,6 +20,8 @@ class Interface:
         self.app.setApplicationDisplayName(self.identity.APP_NAME)
         self.app.setDesktopFileName(self.identity.APP_ID)
         self.app.setApplicationVersion(self.identity.APP_VERSION)
+
+        self.app.setWindowIcon(QIcon(str(self.identity.PATH / "icons" / "icon.svg")))
 
         self.gui = Window(identity = self.identity)
         self.gui.initialize()
@@ -62,6 +64,11 @@ class Application(QApplication):
         palette.setColor(
             QPalette.ColorRole.AlternateBase,
             palette.color(QPalette.ColorRole.Window).darker(122)
+        )
+
+        palette.setColor(
+            QPalette.ColorRole.Highlight,
+            QColor("#9E9E9E")
         )
 
         self.setPalette(palette)
