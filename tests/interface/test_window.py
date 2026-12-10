@@ -162,7 +162,7 @@ def test_file_selected(window, directory, media):
     file = next(item for item in media if item.is_image)
 
     window.load_directory(directory)
-    window.filmstrip.file_selected.emit(file)
+    window.filmstrip.selected.emit(file)
 
     assert window.preview.file == file
 

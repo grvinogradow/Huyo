@@ -120,7 +120,7 @@ def test_filtering_reversible(populated):
 def test_file_selection(populated, qtbot):
     for item in populated.findChildren(Item):
         with qtbot.waitSignal(
-            populated.file_selected, timeout=1000
+            populated.selected, timeout=1000
         ) as signal:
             qtbot.mouseClick(item, Qt.MouseButton.LeftButton)
 
