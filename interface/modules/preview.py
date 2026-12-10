@@ -1,4 +1,6 @@
 
+import logging
+
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QPixmap, QPainter
 from PyQt6.QtWidgets import (
@@ -29,10 +31,12 @@ class Preview(QWidget):
         self.layout.addWidget(self.tools)
 
     def set(self, file: File | None):
+        logging.info(f"Set file: {file}")
         self.file = file
         self.reload()
 
     def clear(self):
+        logging.info("Preview cleared")
         self.set(None)
         self.reload()
 
@@ -63,6 +67,7 @@ class Preview(QWidget):
                 exc = error, message = 'Cannot preview the media',
                 popup_exc_show = True, crash = True
             )
+        logging.info(f"Preview has just been reloaded. File: {self.file.path}")
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

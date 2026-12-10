@@ -1,5 +1,6 @@
 
 from __future__ import annotations
+import logging
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QPixmap
@@ -54,11 +55,14 @@ class Filmstrip(QScrollArea):
                 popup_exc_show = True, crash = True
             )
 
+        logging.info("Filmstrip ready")
+
     def on_item_click(self, item: Item):
         for i in self.findChildren(Item):
             i.highlight(False)
         item.highlight()
         self.file_selected.emit(item.file)
+        logging.info(f"File selected: {item.file.path}")
 
     def filter(self, photos: bool = False, videos: bool = False):
         layout = self.content.layout()
@@ -73,6 +77,8 @@ class Filmstrip(QScrollArea):
                 widget.setVisible(photos)
             elif widget.file.is_video:
                 widget.setVisible(videos)
+
+        logging.info(f"Filtered: Photo {photos}, Video {videos}")
 
 
 class Content(QHBoxLayout):

@@ -98,8 +98,14 @@ class Window(QMainWindow):
             if not directory.is_valid:
                 raise ValueError(f"The selected directory is invalid: {directory.path}")
 
+            logging.info(f"Loading folder {directory.path}")
+
             media = list(directory.media)
             self.directory = directory
+
+            logging.info(
+                f"Loaded {len(media)} mediafiles: {",".join([file.path for file in media])}"
+            )
 
             self.preview.clear()
             self.filmstrip.prepare(media)
@@ -108,6 +114,7 @@ class Window(QMainWindow):
             self.menu.reload_directory.setDisabled(False)
             self.menu.show_in_explorer.setDisabled(False)
 
+            logging.info(f"{directory.path}: Ready")
             self.status.showMessage(f"Loaded {len(media)} files")
 
             self.status.set("path", str(self.directory.path.absolute()))
