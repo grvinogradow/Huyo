@@ -15,7 +15,8 @@ from core.instances.directory import Directory
 
 @pytest.fixture
 def identity():
-    return Identity("Huyo Testing", "huyo.testing", "0", "http://example.com")
+    root = Path(__file__).resolve().parent
+    return Identity("Huyo Testing", "huyo.testing", "0", "http://example.com", root / "assets" / "huyo")
 
 
 @pytest.fixture
