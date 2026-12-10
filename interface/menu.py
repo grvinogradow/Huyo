@@ -33,7 +33,7 @@ class Menu(QMenuBar):
             f"<h2>{self.identity.APP_NAME}</h2>"
             f"<p>Version {QApplication.applicationVersion()}</p>"
             f"<p>© 2026 vinogradow</p>"
-            "<p>Licensed under the MIT License</p>"
+            "<p>Licensed under the GNU General Public License v3.0</p>"
         )
 
     def File(self):

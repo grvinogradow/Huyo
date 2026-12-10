@@ -33,7 +33,6 @@
 ```sh
 git clone https://github.com/grvinogradow/Huyo.git
 cd Huyo
-python -m venv .venv
 pip install -r requirements.txt
 ```
 

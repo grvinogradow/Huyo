@@ -1,0 +1,115 @@
+
+name: Build Huyo
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - VERSION
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: echo "version=$(tr -d '\r\n' < VERSION)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            platform: macOS-arm64
+          - os: windows-latest
+            platform: Windows-x64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Install macOS dependencies
+        if: runner.os == 'macOS'
+        run: brew install libmagic
+
+      - name: Install Windows dependencies
+        if: runner.os == 'Windows'
+        run: python -m pip install python-magic-bin
+
+      - name: Build macOS
+        if: runner.os == 'macOS'
+        run: |
+          python -m PyInstaller \
+            --noconfirm \
+            --clean \
+            --windowed \
+            --name Huyo \
+            --add-data "assets:assets" \
+            --add-data "VERSION:." \
+            --icon "assets/huyo/icons/macos/default.icns" \
+            --osx-bundle-identifier "onl.vgr.huyo" \
+            --add-binary "$(brew --prefix libmagic)/lib/libmagic.1.dylib:." \
+            --add-data "$(brew --prefix libmagic)/share/misc/magic.mgc:." \
+            main.py
+
+          ditto -c -k --keepParent dist/Huyo.app Huyo-macOS-arm64.zip
+
+      - name: Build Windows
+        if: runner.os == 'Windows'
+        run: |
+          python -m PyInstaller --noconfirm --clean --windowed --name Huyo --add-data "assets:assets" --add-data "VERSION:." --collect-all magic main.py
+
+          Compress-Archive -Path dist/Huyo -DestinationPath Huyo-Windows-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Huyo-${{ matrix.platform }}
+          path: Huyo-${{ matrix.platform }}.zip
+
+  release:
+    needs:
+      - version
+      - build
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.version.outputs.version }}
+          name: Huyo ${{ needs.version.outputs.version }}
+          prerelease: ${{ contains(needs.version.outputs.version, '-') }}
+          generate_release_notes: true
+          files: release/*.zip
+          fail_on_unmatched_files: true

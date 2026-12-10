@@ -21,7 +21,10 @@ class Interface:
         self.app.setDesktopFileName(self.identity.APP_ID)
         self.app.setApplicationVersion(self.identity.APP_VERSION)
 
-        self.app.setWindowIcon(QIcon(str(self.identity.PATH / "icons" / "icon.svg")))
+        if sys.platform != "darwin":
+            self.app.setWindowIcon(
+                QIcon(str(self.identity.PATH / "icons" / "icon.svg"))
+            )
 
         self.gui = Window(identity = self.identity)
         self.gui.initialize()

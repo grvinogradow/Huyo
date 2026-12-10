@@ -2,6 +2,7 @@
 import logging
 from pathlib import Path
 
+from PyQt6.QtCore import QStandardPaths
 from PyQt6.QtWidgets import (
     QMainWindow, QVBoxLayout, QWidget, QMessageBox, QFileDialog
 )
@@ -79,7 +80,13 @@ class Window(QMainWindow):
             raise exc
 
     def select_directory(self):
-        directory = QFileDialog.getExistingDirectory(self, "Open Folder")
+        directory = QFileDialog.getExistingDirectory(
+            self, "Open Folder", directory = QStandardPaths.writableLocation(
+                QStandardPaths.StandardLocation.PicturesLocation
+            ),
+            options=QFileDialog.Option(0)
+        )
+
         if directory:
             self.open_directory(Directory(Path(directory)))
 

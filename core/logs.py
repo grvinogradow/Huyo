@@ -1,5 +1,7 @@
 
-import sys, traceback, platform, logging
+import sys, traceback, platform
+from platformdirs import user_log_path
+from logging import *
 
 from pathlib import Path
 from datetime import datetime
@@ -9,16 +11,19 @@ from core.identity import Identity
 class Logging:
     def __init__(
         self, identity: Identity,
-        directory: Path = Path('logs'), enable_logs: bool = True, handle_crashes: bool = True
+        directory: Path | None = None, enable_logs: bool = True, handle_crashes: bool = True
     ):
         self.identity = identity
-        self.directory = directory if directory else Path("logs")
+        self.directory = directory if directory is not None else user_log_path(
+            appname=self.identity.APP_NAME,
+            appauthor=False
+        )
 
         if enable_logs:
             self.directory.mkdir(exist_ok=True, parents=True)
 
-            logging.basicConfig(
-                level=logging.INFO,
+            basicConfig(
+                level=INFO,
                 filename=self.directory / "latest.log",
                 filemode="w",
                 encoding="utf-8",
@@ -53,7 +58,7 @@ class Logging:
         try:
             path.write_text(report, encoding="utf-8")
 
-            logging.critical(
+            critical(
                 "Unhandled exception",
                 exc_info=(exc_type, exc_value, exc_traceback)
             )
