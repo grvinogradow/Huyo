@@ -26,8 +26,8 @@ class Directory:
 
     @property
     def media(self) -> Iterator[File]:
-        files = self.files
-        logging.info(f"Found {len(list(files))} files")
+        files = list(self.files)
+        logging.info(f"Found {len(files)} files")
         return ( i for i in files if i.is_media )
 
     @property
