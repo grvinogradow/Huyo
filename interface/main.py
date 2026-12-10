@@ -120,6 +120,7 @@ class Window(QMainWindow):
             self.directory = directory
             self.preview.clear()
             self.filmstrip.content.clear()
+            self.filmstrip.setUpdatesEnabled(False)
 
             for file in directory.files(
                 only_media = True, recursive = self.recursive
@@ -138,6 +139,7 @@ class Window(QMainWindow):
                 QApplication.processEvents()
 
             self.filter_content()
+            self.filmstrip.setUpdatesEnabled(True)
 
         except ValueError as error:
             self.exception(

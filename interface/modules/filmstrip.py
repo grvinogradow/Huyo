@@ -58,7 +58,7 @@ class Filmstrip(QScrollArea):
             i.highlight(False)
         item.highlight()
         self.file_selected.emit(item.file)
-        logging.info(f"File selected: {item.file.path}")
+        logging.debug(f"File selected: {item.file.path}")
 
     def filter(self, photos: bool = False, videos: bool = False):
         layout = self.content.layout()
@@ -94,8 +94,12 @@ class Content(QHBoxLayout):
     def clear(self):
         while self.count():
             item = self.takeAt(0)
-            if item.widget() is not None:
-                item.widget().deleteLater()
+            widget = item.widget()
+
+            if widget is not None:
+                widget.hide()
+                widget.setParent(None)
+                widget.deleteLater()
 
     def add(self, item: Item):
         self.addWidget(item)
