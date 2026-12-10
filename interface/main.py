@@ -1,9 +1,7 @@
 
-from collections.abc import Iterator
-from collections import defaultdict
-from time import perf_counter
 import logging
 from pathlib import Path
+from time import perf_counter
 
 from PyQt6.QtCore import Qt, QStandardPaths
 from PyQt6.QtWidgets import (
@@ -51,7 +49,7 @@ class Window(QMainWindow):
 
         # filmstrip
         self.filmstrip = Filmstrip(self)
-        self.filmstrip.file_selected.connect(self.preview.set)
+        self.filmstrip.selected.connect(self.preview.set)
 
         #  Getting Ready
 
@@ -139,7 +137,6 @@ class Window(QMainWindow):
                 QApplication.processEvents()
 
             self.filter_content()
-            self.filmstrip.setUpdatesEnabled(True)
 
         except ValueError as error:
             self.exception(
@@ -153,22 +150,19 @@ class Window(QMainWindow):
             )
         finally:
             logging.info(f"{directory.path}: Ready")
+            self.filmstrip.setUpdatesEnabled(True)
+
+            self.status.showMessage(
+                'Cancelled' if progress.wasCanceled() or not self.directory else
+                f"Found {sum(count.values())} files ({perf_counter() - start:.3f}s)",
+            msecs = 10000)
+            progress.close()
 
             self.menu.reload_directory.setDisabled(False)
             self.menu.load_recursive.setDisabled(False)
             self.menu.show_in_explorer.setDisabled(False)
 
             if self.directory:
-                self.status.showMessage(
-                    'Cancelled' if progress.wasCanceled() else
-                    f"Found {sum(count.values())} files ({perf_counter() - start:.3f}s)"
-                , msecs = 10000)
                 self.status.set("path", str(self.directory.path.absolute()))
                 self.status.set("photos", f"Photos: {count.get('image')}")
                 self.status.set("videos", f"Videos: {count.get('video')}")
-
-                progress.close()
-
-
-    def resizeEvent(self, event) -> None:
-        super().resizeEvent(event)

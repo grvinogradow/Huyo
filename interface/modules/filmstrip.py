@@ -4,14 +4,14 @@ import logging
 from collections.abc import Iterator
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtGui import QPixmap
-from PyQt6.QtWidgets import QWidget, QHBoxLayout, QScrollArea, QLabel
+from PyQt6.QtGui import QPixmap, QCursor
+from PyQt6.QtWidgets import QWidget, QHBoxLayout, QScrollArea, QLabel, QMenu
 
 from core.instances.file import File
 
 
 class Filmstrip(QScrollArea):
-    file_selected = pyqtSignal(File)
+    selected = pyqtSignal(File)
 
     def __init__(self, parent: QWidget):
         super().__init__()
@@ -45,7 +45,9 @@ class Filmstrip(QScrollArea):
     def add_item(self, file: File):
         try:
             item = Item(file = file)
-            item.mousePressEvent = ( lambda event, item=item: self.on_item_click(item) )
+            item.clicked.connect(self.on_item_click)
+            item.selected.connect(self.on_item_select)
+
             self.content.add(item)
         except Exception as error:
             self.parent.exception(
@@ -57,8 +59,18 @@ class Filmstrip(QScrollArea):
         for i in self.findChildren(Item):
             i.highlight(False)
         item.highlight()
-        self.file_selected.emit(item.file)
+        self.selected.emit(item.file)
         logging.debug(f"File selected: {item.file.path}")
+
+    def on_item_select(self, item: Item):
+        menu = QMenu(self)
+
+        menu.addAction("Open", item.file.open)
+        menu.addAction("Show in Explorer", item.file.in_explorer)
+        menu.addSeparator()
+        menu.addAction("Select", lambda: self.on_item_click(item))
+
+        menu.exec(QCursor.pos())
 
     def filter(self, photos: bool = False, videos: bool = False):
         layout = self.content.layout()
@@ -105,6 +117,9 @@ class Content(QHBoxLayout):
         self.addWidget(item)
 
 class Item(QLabel):
+    clicked = pyqtSignal(object)
+    selected = pyqtSignal(object)
+
     def __init__(self, file: File):
         super().__init__()
 
@@ -145,6 +160,12 @@ class Item(QLabel):
                     Qt.TransformationMode.SmoothTransformation
                 )
             )
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit(self)
+        elif event.button() == Qt.MouseButton.RightButton:
+            self.selected.emit(self)
 
     def highlight(self, state=True):
         self.setProperty("highlighted", state)

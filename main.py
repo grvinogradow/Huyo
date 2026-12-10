@@ -3,8 +3,6 @@ import asyncio, tomllib, argparse, sys
 from pathlib import Path
 from logging import log, INFO
 
-from PyQt6.QtWidgets import QMessageBox
-
 from window import Interface
 from core.identity import Identity
 from core.instances.directory import Directory
