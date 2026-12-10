@@ -45,12 +45,6 @@ class Menu(QMenuBar):
         open_directory.setShortcut(QKeySequence.StandardKey.Open)
         open_directory.triggered.connect(self.window.select_directory)
 
-        # Reload Folder
-
-        self.reload_directory = QAction("Reload", self.window)
-        self.reload_directory.setShortcut(QKeySequence.StandardKey.Refresh)
-        self.reload_directory.triggered.connect(self.window.reload_directory)
-
         # Show in Finder/Explorer
 
         match sys.platform:
@@ -62,8 +56,18 @@ class Menu(QMenuBar):
                 self.show_in_explorer = QAction("Show in File Manager", self.window)
         self.show_in_explorer.triggered.connect(lambda: self.window.directory.in_explorer())
 
+        self.reload_directory = QAction("Reload", self.window)
+        self.reload_directory.setShortcut(QKeySequence.StandardKey.Refresh)
+        self.reload_directory.triggered.connect(self.window.reload_directory)
+
+        self.load_recursive = QAction("Recursive", self.window)
+        self.load_recursive.setCheckable(True)
+        self.load_recursive.setChecked(self.window.recursive)
+        self.load_recursive.toggled.connect(lambda v: setattr(self.window, "recursive", v))
+
         if not self.window.directory:
             self.reload_directory.setDisabled(True)
+            self.load_recursive.setDisabled(True)
             self.show_in_explorer.setDisabled(True)
 
         # Quit
@@ -73,8 +77,9 @@ class Menu(QMenuBar):
         quit.triggered.connect(self.window.close)
 
         menu.addAction(open_directory)
-        menu.addAction(self.reload_directory)
+        menu.addAction(self.load_recursive)
         menu.addSeparator()
+        menu.addAction(self.reload_directory)
         menu.addAction(self.show_in_explorer)
         menu.addSeparator()
         menu.addAction(quit)
@@ -113,11 +118,19 @@ class Menu(QMenuBar):
         menu.addAction(self.filter_videos)
         menu.addSeparator()
 
+
     def Help(self):
         menu = self.addMenu("Help")
 
+        website = QAction("View Website", self.window)
+        website.setShortcut(QKeySequence("F1"))
+        website.triggered.connect(
+            lambda: QDesktopServices.openUrl(
+                QUrl(self.window.identity.WEBSITE)
+            )
+        )
+
         github = QAction("View GitHub", self.window)
-        github.setShortcut(QKeySequence("F1"))
         github.triggered.connect(
             lambda: QDesktopServices.openUrl(
                 QUrl(self.window.identity.GITHUB_LINK)
@@ -128,5 +141,6 @@ class Menu(QMenuBar):
         about.setMenuRole(QAction.MenuRole.AboutRole)
         about.triggered.connect(self.about)
 
-        menu.addAction(about)
+        menu.addAction(website)
         menu.addAction(github)
+        menu.addAction(about)

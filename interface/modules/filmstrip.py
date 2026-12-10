@@ -1,6 +1,7 @@
 
 from __future__ import annotations
 import logging
+from collections.abc import Iterator
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QPixmap
@@ -41,21 +42,16 @@ class Filmstrip(QScrollArea):
 
         self.content = Content(self.w)
 
-    def prepare(self, media: list[File]):
+    def add_item(self, file: File):
         try:
-            self.content.clear()
-
-            for file in media:
-                item = Item(file = file)
-                item.mousePressEvent = ( lambda event, item=item: self.on_item_click(item) )
-                self.content.add(item)
+            item = Item(file = file)
+            item.mousePressEvent = ( lambda event, item=item: self.on_item_click(item) )
+            self.content.add(item)
         except Exception as error:
             self.parent.exception(
                 exc = error, message = "Cannot prepare the filmstrip",
                 popup_exc_show = True, crash = True
             )
-
-        logging.info("Filmstrip ready")
 
     def on_item_click(self, item: Item):
         for i in self.findChildren(Item):
@@ -73,9 +69,10 @@ class Filmstrip(QScrollArea):
             if widget is None:
                 continue
 
-            if widget.file.is_image:
+            file: File = widget.file
+            if file.is_image:
                 widget.setVisible(photos)
-            elif widget.file.is_video:
+            elif file.is_video:
                 widget.setVisible(videos)
 
         logging.info(f"Filtered: Photo {photos}, Video {videos}")

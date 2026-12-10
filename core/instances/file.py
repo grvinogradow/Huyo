@@ -3,33 +3,37 @@ import logging
 import os, magic, sys, subprocess
 
 from pathlib import Path
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
 class File:
     path: Path
+    mime: str = field(init=False)
+
+    def __post_init__(self):
+        with self.path.open("rb") as file:
+            self.mime = magic.from_buffer(file.read(8192), mime=True)
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self.path.name
-
 
     @property
     def is_media(self) -> bool:
-        mime = magic.from_file(str(self.path), mime=True)
-        logging.info(f"{self.name} -> {mime}")
-        return mime.startswith(("image/", "video/"))
+        return self.mime.startswith(("image/", "video/"))
 
     @property
     def is_image(self) -> bool:
-        mime = magic.from_file(str(self.path), mime=True)
-        return mime.startswith("image/")
+        return self.mime.startswith("image/")
 
     @property
     def is_video(self) -> bool:
-        mime = magic.from_file(str(self.path), mime=True)
-        return mime.startswith("video/")
+        return self.mime.startswith("video/")
+
+
+    def read(self) -> bytes:
+        self.path.read_bytes()
 
 
     def open(self) -> int:

@@ -12,7 +12,7 @@ from core.instances.file import File
 @pytest.fixture
 def media():
     directory = Directory(Path("tests", "samples"))
-    return list(directory.media)
+    return list(directory.files(True))
 
 @pytest.fixture
 def preview(qtbot):

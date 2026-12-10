@@ -12,7 +12,7 @@ from core.instances.file import File
 @pytest.fixture
 def media():
     directory = Directory(Path("tests", "samples"))
-    return list(directory.media)
+    return list(directory.files(True))
 
 @pytest.fixture
 def filmstrip(qtbot):
@@ -25,7 +25,8 @@ def test_preparing(filmstrip, media):
 
     assert len(filmstrip.findChildren(Item)) == 0
 
-    filmstrip.prepare(media)
+    for item in media:
+        filmstrip.add_item(item)
     children = filmstrip.findChildren(Item)
 
     assert len(media) == len(children)
@@ -36,7 +37,8 @@ def test_preparing(filmstrip, media):
 
 def test_filtering(filmstrip, media):
     assert len(media)
-    filmstrip.prepare(media)
+    for item in media:
+        filmstrip.add_item(item)
     children = filmstrip.findChildren(Item)
 
     assert len(children)

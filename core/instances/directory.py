@@ -16,19 +16,19 @@ class Directory:
     def name(self):
         return self.path.name
 
-    @property
-    def files(self) -> Iterator[File]:
+    def files(
+        self,
+        only_media: bool = False,
+        recursive: bool = False,
+    ) -> Iterator[File]:
+        paths = self.path.rglob("*") if recursive else self.path.iterdir()
         return (
-            File(i)
-            for i in self.path.rglob("*")
-            if i.is_file()
+            file
+            for path in paths
+            if path.is_file()
+            for file in (File(path),)
+            if not only_media or file.is_media
         )
-
-    @property
-    def media(self) -> Iterator[File]:
-        files = list(self.files)
-        logging.info(f"Found {len(files)} files")
-        return ( i for i in files if i.is_media )
 
     @property
     def is_valid(self) -> bool:

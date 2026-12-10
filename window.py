@@ -45,7 +45,7 @@ class Interface:
         self.gui.select_directory()
 
     def open_directory(self, directory: Directory):
-        self.gui.open_directory(directory = directory)
+        self.gui.load_directory(directory = directory)
 
 
 class Application(QApplication):

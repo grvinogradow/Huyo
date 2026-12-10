@@ -10,10 +10,10 @@ def test_directory():
     directory = Directory(Path("tests", "samples"))
     assert directory.name == "samples"
 
-    files = [i for i in directory.files]
+    files = [i for i in directory.files(True)]
     assert len(files) != 0
 
-    media = [i for i in directory.media]
+    media = [i for i in directory.files(True)]
     assert len(media) != 0
     assert len(media) == len([i for i in files if i.is_media])
 

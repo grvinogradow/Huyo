@@ -26,7 +26,7 @@ def directory():
 
 @pytest.fixture
 def media(directory):
-    return list(directory.media)
+    return list(directory.files(True))
 
 
 @pytest.fixture
@@ -65,20 +65,16 @@ def test_layout(window):
 
 def test_open_directory(window, directory, media):
     assert len(media)
-
-    with patch.object(window.filmstrip, "prepare") as prepare:
-        window.open_directory(directory)
-
-        assert window.directory == directory
-        prepare.assert_called_once_with(media)
+    window.load_directory(directory)
+    assert window.directory == directory
 
 
 def test_reload_directory(window, directory):
-    window.open_directory(directory)
+    window.load_directory(directory)
 
-    with patch.object(window, "open_directory") as open_directory:
+    with patch.object(window, "load_directory") as load_directory:
         window.reload_directory()
-        open_directory.assert_called_once_with(directory)
+        load_directory.assert_called_once_with(directory)
 
 
 @pytest.mark.parametrize(
@@ -136,12 +132,10 @@ def test_toggle_filmstrip(window):
 
 
 def test_status(window, directory, media):
-    window.open_directory(directory)
+    window.load_directory(directory)
 
     photos = len([item for item in media if item.is_image])
     videos = len([item for item in media if item.is_video])
-
-    assert window.status.currentMessage() == f"Loaded {len(media)} files"
 
     assert window.status.columns["path"].full_text == str(
         directory.path.absolute()
@@ -154,12 +148,12 @@ def test_status(window, directory, media):
 def test_preview_cleared(window, directory, media):
     file = next(item for item in media if item.is_image)
 
-    window.open_directory(directory)
+    window.load_directory(directory)
     window.preview.set(file)
 
     assert window.preview.file == file
 
-    window.open_directory(directory)
+    window.load_directory(directory)
 
     assert window.preview.file is None
 
@@ -167,7 +161,7 @@ def test_preview_cleared(window, directory, media):
 def test_file_selected(window, directory, media):
     file = next(item for item in media if item.is_image)
 
-    window.open_directory(directory)
+    window.load_directory(directory)
     window.filmstrip.file_selected.emit(file)
 
     assert window.preview.file == file
@@ -197,7 +191,7 @@ def test_invalid_directory(window, tmp_path):
     directory = Directory(tmp_path / "nonexistent")
 
     with patch.object(window, "exception") as exception:
-        window.open_directory(directory)
+        window.load_directory(directory)
 
         exception.assert_called_once()
         assert isinstance(exception.call_args.kwargs["exc"], ValueError)

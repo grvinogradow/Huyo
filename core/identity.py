@@ -9,3 +9,4 @@ class Identity:
     APP_VERSION: str
     GITHUB_LINK: str
     PATH: Path
+    WEBSITE: str
