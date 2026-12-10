@@ -1,7 +1,7 @@
-
 import pytest
 from pathlib import Path
 
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QWidget
 
 from interface.modules.filmstrip import Filmstrip, Item
@@ -12,47 +12,131 @@ from core.instances.file import File
 @pytest.fixture
 def media():
     directory = Directory(Path("tests", "samples"))
-    return list(directory.files(True))
+    files = list(directory.files(True))
+
+    assert any(file.is_image for file in files)
+    assert any(file.is_video for file in files)
+
+    return files
+
 
 @pytest.fixture
 def filmstrip(qtbot):
     parent = QWidget()
     qtbot.addWidget(parent)
-    return Filmstrip(parent = parent)
 
-def test_preparing(filmstrip, media):
-    assert len(media)
+    widget = Filmstrip(parent=parent)
+    qtbot.addWidget(widget)
 
-    assert len(filmstrip.findChildren(Item)) == 0
+    return widget
 
-    for item in media:
-        filmstrip.add_item(item)
+
+@pytest.fixture
+def populated(filmstrip, media):
+    for file in media:
+        filmstrip.add_item(file)
+
+    return filmstrip
+
+
+def test_initial_state(filmstrip):
+    assert not filmstrip.findChildren(Item)
+
+
+def test_adding(filmstrip, media):
+    for file in media:
+        filmstrip.add_item(file)
+
     children = filmstrip.findChildren(Item)
 
-    assert len(media) == len(children)
-    assert len([item.file for item in children if isinstance(item.file, File)]) == len(media)
-    assert isinstance(next((
-        item for item in children if item.file.path == media[0].path
-    ), None), Item)
+    assert len(children) == len(media)
+    assert all(isinstance(item.file, File) for item in children)
+    assert {item.file.path for item in children} == {
+        file.path for file in media
+    }
 
-def test_filtering(filmstrip, media):
-    assert len(media)
-    for item in media:
-        filmstrip.add_item(item)
-    children = filmstrip.findChildren(Item)
 
-    assert len(children)
+def test_clearing(populated, qtbot):
+    populated.content.clear()
 
-    filmstrip.filter(photos = True, videos = False)
-    assert sum(item.isHidden() for item in children) \
-        == len([video for video in media if video.is_video])
+    qtbot.waitUntil(
+        lambda: not populated.findChildren(Item)
+    )
 
-    filmstrip.filter(photos = False, videos = True)
-    assert sum(item.isHidden() for item in children) \
-        == len([image for image in media if image.is_image])
 
-    filmstrip.filter(photos = False, videos = False)
-    assert sum(item.isHidden() for item in children) == len(media)
+def test_repopulating(populated, media, qtbot):
+    populated.content.clear()
 
-    filmstrip.filter(photos = True, videos = True)
-    assert sum(item.isHidden() for item in children) == 0
+    qtbot.waitUntil(
+        lambda: not populated.findChildren(Item)
+    )
+
+    populated.add_item(media[0])
+    children = populated.findChildren(Item)
+
+    assert len(children) == 1
+    assert children[0].file.path == media[0].path
+
+
+@pytest.mark.parametrize(
+    "photos,videos",
+    [
+        (True, False),
+        (False, True),
+        (False, False),
+        (True, True)
+    ]
+)
+def test_filtering(populated, photos, videos):
+    populated.filter(photos=photos, videos=videos)
+
+    for item in populated.findChildren(Item):
+        if item.file.is_image:
+            assert item.isHidden() == (not photos)
+        elif item.file.is_video:
+            assert item.isHidden() == (not videos)
+
+
+def test_filtering_empty(filmstrip):
+    filmstrip.filter(photos=True, videos=True)
+    filmstrip.filter(photos=False, videos=False)
+
+    assert not filmstrip.findChildren(Item)
+
+
+def test_filtering_reversible(populated):
+    children = populated.findChildren(Item)
+
+    populated.filter(photos=False, videos=False)
+
+    assert all(item.isHidden() for item in children)
+
+    populated.filter(photos=True, videos=True)
+
+    assert populated.findChildren(Item) == children
+    assert all(not item.isHidden() for item in children)
+
+
+def test_file_selection(populated, qtbot):
+    for item in populated.findChildren(Item):
+        with qtbot.waitSignal(
+            populated.file_selected, timeout=1000
+        ) as signal:
+            qtbot.mouseClick(item, Qt.MouseButton.LeftButton)
+
+        assert signal.args == [item.file]
+
+
+def test_selection_switching(populated):
+    children = populated.findChildren(Item)
+
+    for selected in children:
+        populated.on_item_click(selected)
+
+        assert selected.property("highlighted") is True
+
+        assert all(
+            item.property("highlighted") is False
+            for item in children
+            if item is not selected
+        )
