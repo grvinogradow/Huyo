@@ -45,7 +45,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+            python-version: "3.14"
 
       - name: Install dependencies
         run: |
@@ -82,9 +82,19 @@ jobs:
       - name: Build Windows
         if: runner.os == 'Windows'
         run: |
-          python -m PyInstaller --noconfirm --clean --windowed --name Huyo --add-data "assets:assets" --add-data "VERSION:." --collect-all magic main.py
+            python -m PyInstaller `
+            --noconfirm `
+            --clean `
+            --windowed `
+            --name Huyo `
+            --icon "assets/huyo/icons/icon.ico" `
+            --contents-directory data `
+            --add-data "assets:assets" `
+            --add-data "VERSION:." `
+            --collect-all magic `
+            main.py
 
-          Compress-Archive -Path dist/Huyo -DestinationPath Huyo-Windows-x64.zip
+            Compress-Archive -Path dist/Huyo -DestinationPath Huyo-Windows-x64.zip
 
       - uses: actions/upload-artifact@v4
         with:
