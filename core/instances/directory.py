@@ -1,5 +1,5 @@
 
-import sys, subprocess
+import sys, subprocess, logging
 
 from pathlib import Path
 from dataclasses import dataclass
@@ -26,7 +26,9 @@ class Directory:
 
     @property
     def media(self) -> Iterator[File]:
-        return ( i for i in self.files if i.is_media )
+        files = self.files
+        logging.info(f"Found {len(files)} files")
+        return ( i for i in files if i.is_media )
 
     @property
     def is_valid(self) -> bool:

@@ -104,7 +104,7 @@ class Window(QMainWindow):
             self.directory = directory
 
             logging.info(
-                f"Loaded {len(media)} mediafiles: {",".join([file.path for file in media])}"
+                f"Loaded {len(media)} mediafiles: {",".join([str(file.path) for file in media])}"
             )
 
             self.preview.clear()

@@ -1,4 +1,5 @@
 
+import logging
 import os, magic, sys, subprocess
 
 from pathlib import Path
@@ -17,6 +18,7 @@ class File:
     @property
     def is_media(self) -> bool:
         mime = magic.from_file(str(self.path), mime=True)
+        logging.info(f"{self.name} -> {mime}")
         return mime.startswith(("image/", "video/"))
 
     @property
