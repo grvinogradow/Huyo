@@ -1,3 +1,6 @@
+av
+pillow
+platformdirs
 pyqt6
 python-magic
 pytest

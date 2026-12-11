@@ -4,7 +4,11 @@ from pathlib import Path
 
 from PyQt6.QtWidgets import QWidget
 
-from interface.modules.preview import Preview, Content, Header, Tools
+from interface.preview.widget import Preview
+from interface.preview.section.content import Content
+from interface.preview.section.header import Header
+from interface.preview.section.tools import Tools
+
 from core.instances.directory import Directory
 from core.instances.file import File
 

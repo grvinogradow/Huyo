@@ -3,6 +3,7 @@ import sys, subprocess, logging
 
 from pathlib import Path
 from dataclasses import dataclass
+from functools import cached_property
 from collections.abc import Iterator
 
 from core.instances.file import File
@@ -12,7 +13,7 @@ from core.instances.file import File
 class Directory:
     path: Path
 
-    @property
+    @cached_property
     def name(self):
         return self.path.name
 
@@ -30,7 +31,7 @@ class Directory:
             if not only_media or file.is_media
         )
 
-    @property
+    @cached_property
     def is_valid(self) -> bool:
         return self.path.is_dir()
 

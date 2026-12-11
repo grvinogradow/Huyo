@@ -6,8 +6,9 @@ from unittest.mock import patch
 from interface.main import Window
 from interface.menu import Menu
 from interface.status import StatusBar
-from interface.modules.preview import Preview
-from interface.modules.filmstrip import Filmstrip
+
+from interface.preview.widget import Preview
+from interface.filmstrip.widget import Filmstrip
 
 from core.identity import Identity
 from core.instances.directory import Directory

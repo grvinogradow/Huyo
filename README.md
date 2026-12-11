@@ -4,11 +4,11 @@
     <div align="center">
         <img src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white" alt="Python 3.14">
         <img src="https://img.shields.io/badge/PyQt-6-41CD52?logo=qt&logoColor=white" alt="PyQt6">
-        <a href="LICENSE">
-            <img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License">
-        </a>
         <a href="https://github.com/grvinogradow/Huyo/actions/workflows/tests.yml">
             <img src="https://github.com/grvinogradow/Huyo/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests">
+        </a>
+        <a href="LICENSE">
+            <img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License">
         </a>
     </div>
     <img src="assets/screenshot.png">
@@ -20,7 +20,11 @@
 
 <i>The app is currently in early development.</i>
 
-## Getting Started
+### Download
+
+Download the latest version of Huyo for your platform from the [Releases](https://github.com/grvinogradow/Huyo/releases) page.
+
+### Building from Source
 
 ### Requirements
 

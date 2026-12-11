@@ -2,10 +2,12 @@
 import logging
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QPixmap, QPainter
-from PyQt6.QtWidgets import (
-    QLabel, QSizePolicy, QWidget, QVBoxLayout, QGraphicsOpacityEffect
-)
+from PyQt6.QtGui import QPixmap
+from PyQt6.QtWidgets import QWidget, QVBoxLayout
+
+from interface.preview.section.content import Content
+from interface.preview.section.header import Header
+from interface.preview.section.tools import Tools
 
 from core.instances.file import File
 
@@ -24,19 +26,17 @@ class Preview(QWidget):
         self.header = Header()
         self.tools = Tools()
 
-        self.tools.hide() # – not ready yet
-
         self.layout.addWidget(self.header)
         self.layout.addWidget(self.content)
         self.layout.addWidget(self.tools)
 
     def set(self, file: File | None):
-        logging.info(f"Set file: {file}")
+        logging.debug(f"Set file: {file}")
         self.file = file
         self.reload()
 
     def clear(self):
-        logging.info("Preview cleared")
+        logging.debug("Preview cleared")
         self.set(None)
         self.reload()
 
@@ -72,50 +72,3 @@ class Preview(QWidget):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self.reload()
-
-
-class Content(QLabel):
-    def __init__(self):
-        super().__init__()
-
-        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.setSizePolicy(
-            QSizePolicy.Policy.Ignored,
-            QSizePolicy.Policy.Ignored
-        )
-
-        self.setStyleSheet("background-color: palette(alternate-base); border-radius: 4px;")
-
-
-class Header(QLabel):
-    def __init__(self):
-        super().__init__()
-
-        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.setSizePolicy(
-            QSizePolicy.Policy.Ignored,
-            QSizePolicy.Policy.Fixed
-        )
-
-        effect = QGraphicsOpacityEffect(self)
-        effect.setOpacity(0.5)
-        self.setGraphicsEffect(effect)
-
-        self.setStyleSheet("font-size: 14px; color: palette(window-text)")
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        rect = self.contentsRect()
-
-        text = self.fontMetrics().elidedText(
-            self.text(),
-            Qt.TextElideMode.ElideRight,
-            rect.width()
-        )
-
-        painter.drawText(rect, self.alignment(), text)
-
-
-class Tools(QLabel):
-    def __init__(self):
-        super().__init__()

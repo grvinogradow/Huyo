@@ -9,11 +9,11 @@ from PyQt6.QtWidgets import (
     QProgressDialog, QApplication
 )
 
-from core.instances.file import File
 from interface.menu import Menu
 from interface.status import StatusBar
-from interface.modules.filmstrip import Filmstrip, Item
-from interface.modules.preview import Preview
+from interface.filmstrip.widget import Filmstrip
+
+from interface.preview.widget import Preview
 
 from core.identity import Identity
 from core.instances.directory import Directory
@@ -131,10 +131,10 @@ class Window(QMainWindow):
                 if progress.wasCanceled():
                     break
 
-                progress.setLabelText(
-                    f"Loading directory...\nFound {sum(count.values())} files"
-                )
-                QApplication.processEvents()
+                #progress.setLabelText(
+                #    f"Loading directory...\nFound {sum(count.values())} files"
+                #)
+                #QApplication.processEvents()
 
             self.filter_content()
 

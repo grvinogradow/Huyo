@@ -4,7 +4,9 @@ from pathlib import Path
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QWidget
 
-from interface.modules.filmstrip import Filmstrip, Item
+from interface.filmstrip.widget import Filmstrip
+from interface.filmstrip.item import Item
+
 from core.instances.directory import Directory
 from core.instances.file import File
 
